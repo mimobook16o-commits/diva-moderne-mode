@@ -302,7 +302,7 @@ $("#navToggle").onclick = () => {
 $("#navClose").onclick = closeNav;
 $(".tabs").addEventListener("click", e => { if (e.target === $(".tabs")) closeNav(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeNav(); });
-const newForm = () => ({ id: "p" + Date.now().toString(36), n: ["", "", ""], d: ["", "", ""], p: "", o: "", z: "S,M,L,XL,XXL", colors: [{ n: "", c: "#C6A17E", imgs: [] }], hidden: false, ord: "", sp: false, fd: false, fh: false });
+const newForm = () => ({ id: "p" + Date.now().toString(36), n: ["", "", ""], d: ["", "", ""], p: "", o: "", z: "S,M,L,XL,XXL", colors: [{ n: "", c: "#C6A17E", imgs: [] }], hidden: false, ord: "", sp: false, fd: false, fh: false, isNew: false });
 const shrink = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => { const k = Math.min(1, 700 / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); ok(c.toDataURL("image/jpeg", .62)); }; im.onerror = no; im.src = r.result; }; r.onerror = no; r.readAsDataURL(f); });
 const PAL = [["أسود", "#111111"], ["أبيض", "#F5F5F5"], ["رمادي", "#8A8A8A"], ["فضي", "#C9CCD2"], ["ذهبي", "#D4A937"], ["بيج", "#D9C3A5"], ["شامبانيا", "#E4C9B6"], ["بني", "#6B4226"], ["وردي", "#E8A0B4"], ["وردي فاتح", "#F3C6D0"], ["وردي ذهبي", "#E3A08A"], ["وردي قديم", "#B96A78"], ["أحمر", "#C0262D"], ["عنابي", "#6D1A36"], ["برتقالي", "#E07B2D"], ["أصفر", "#F0D24A"], ["أخضر", "#3F8F4F"], ["زيتي", "#6B6B2F"], ["أخضر زمردي", "#0E6B5C"], ["سماوي", "#4FB5D6"], ["أزرق", "#2B5DAA"], ["كحلي", "#16224A"], ["بنفسجي", "#6B3FA0"], ["موف", "#9B7BC1"], ["وردي غباري", "#D4A5A5"], ["وردي بودري", "#F0D2D2"], ["أخضر سيج", "#9CAF88"], ["أخضر نعناعي", "#A8D5BA"], ["أخضر غابات", "#2F4F3A"], ["كاكي", "#7A7A4A"], ["أزرق بترولي", "#1F5C6B"], ["أزرق سماوي", "#8EC5E8"], ["أزرق رمادي", "#7A8FA3"], ["أزرق ملكي", "#2748A8"], ["أزرق باودر", "#B7CBE0"], ["رمادي فحمي", "#3A3A3C"], ["بيج رملي", "#D8C3A0"], ["نبيتي", "#7B2D43"], ["خردلي", "#D1A02A"], ["فوشيا", "#C2185B"], ["مرجاني", "#F08A7A"], ["خوخي", "#F5B895"], ["طوبي", "#C0664A"], ["نحاسي", "#B4693E"], ["برونزي", "#A8743A"], ["كاميل", "#B88A4F"], ["موكا", "#8B6B57"], ["كريمي", "#F3E9D2"], ["لافندر", "#C8B6E2"], ["ليلكي", "#BFA3D0"], ["أرجواني", "#5A2A55"], ["بني شوكولاتة", "#4A2C20"]];
 const hex2rgb = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16));
@@ -315,25 +315,25 @@ function renderP() {
   $("#pform").classList.toggle("hide", !form); $("#plist").classList.toggle("hide", !!form);
   if (form) return renderForm();
   const L = $("#plist"); L.textContent = "";
-  L.append(act("+ إضافة منتج جديد", "", () => { form = { id: "p" + Date.now().toString(36), n: ["", "", ""], d: ["", "", ""], p: "", o: "", z: "S,M,L,XL,XXL", colors: [{ n: "", c: "#C6A17E", imgs: [] }], hidden: false, ord: "", sp: false, fd: false, fh: false }; renderP(); }));
+  L.append(act("+ إضافة منتج جديد", "", () => { form = { id: "p" + Date.now().toString(36), n: ["", "", ""], d: ["", "", ""], p: "", o: "", z: "S,M,L,XL,XXL", colors: [{ n: "", c: "#C6A17E", imgs: [] }], hidden: false, ord: "", sp: false, fd: false, fh: false, isNew: false }; renderP(); }));
   L.append(el("p", "sub", "المنتجات المدمجة في الموقع (يمكن تعديل سعرها أو إخفاؤها)"));
   BUILTIN.forEach(b => {
     const ov = prods[b.id] || {}, full = !!prods[b.id] && !ov.builtin, c = el("div", "card"), r = el("div", "p"), t = el("div");
     const im0 = full && ov.colors && ov.colors[0] && ((ov.colors[0].imgs && ov.colors[0].imgs[0]) || (pcol[b.id + "_0"] || [])[0]);
     if (im0) { const i = el("img"); i.src = im0; r.append(i); } else r.append(el("div", "ph", "✦"));
-    const h = el("h3", "", full ? (ov.n[2] || ov.n[0] || b.n) : b.n); if (ov.hidden) h.append(el("span", "badge", "مخفي"));
+    const h = el("h3", "", full ? (ov.n[2] || ov.n[0] || b.n) : b.n); if (ov.hidden) h.append(el("span", "badge", "مخفي")); if (ov.isNew) h.append(el("span", "badge", "جديدة"));
     t.append(h, el("p", "m", money(ov.p || b.p))); r.append(t); c.append(r);
     const a = el("div", "acts");
     a.append(act("تعديل كل شيء", "ghost", async () => {
-      if (full) { let d = null; try { d = (await loadBI())[b.id]; } catch (_) {} form = JSON.parse(JSON.stringify({ ...withImgs(b.id, ov), id: b.id, z: (ov.z || []).join(","), o: ov.o || "", ord: ov.ord ?? (d ? d.ord : ""), sp: ov.sp ?? (d ? !!d.sp : false), fd: ov.fd ?? (d ? !!d.fd : false), fh: ov.fh ?? (d ? !!d.fh : false) })); return renderP(); }
+      if (full) { let d = null; try { d = (await loadBI())[b.id]; } catch (_) {} form = JSON.parse(JSON.stringify({ ...withImgs(b.id, ov), id: b.id, z: (ov.z || []).join(","), o: ov.o || "", ord: ov.ord ?? (d ? d.ord : ""), sp: ov.sp ?? (d ? !!d.sp : false), fd: ov.fd ?? (d ? !!d.fd : false), fh: ov.fh ?? (d ? !!d.fh : false), isNew: ov.isNew ?? (d ? !!d.isNew : false) })); return renderP(); }
       try {
         const d = (await loadBI())[b.id];
-        form = { id: b.id, n: [...d.n], d: [...d.d], p: ov.p || d.p, o: "o" in ov ? (ov.o || "") : (d.o || ""), z: d.z.join(","), colors: JSON.parse(JSON.stringify(d.colors)).map(c => ({ ...c, man: true })), hidden: !!ov.hidden, ord: d.ord ?? "", sp: !!d.sp, fd: !!d.fd, fh: !!d.fh };
+        form = { id: b.id, n: [...d.n], d: [...d.d], p: ov.p || d.p, o: "o" in ov ? (ov.o || "") : (d.o || ""), z: d.z.join(","), colors: JSON.parse(JSON.stringify(d.colors)).map(c => ({ ...c, man: true })), hidden: !!ov.hidden, ord: d.ord ?? "", sp: !!d.sp, fd: !!d.fd, fh: !!d.fh, isNew: !!ov.isNew };
         renderP();
       } catch (e) { console.error(e); $("#ae").textContent = "ملف builtin-products.json غير موجود في المستودع. ارفعيه ثم أعيدي المحاولة."; }
     }),
-      act(ov.hidden ? "إظهار" : "إخفاء", "ghost", () => save(b.id, full ? { ...ov, hidden: !ov.hidden } : { builtin: true, p: ov.p || b.p, o: "o" in ov ? ov.o : (b.o || 0), hidden: !ov.hidden })),
-      act("حذف", "ghost danger", () => { if (confirm("حذف هذا المنتج من المتجر؟ (يمكنك إظهاره لاحقاً)")) save(b.id, { builtin: true, p: ov.p || b.p, o: 0, hidden: true }); }));
+      act(ov.hidden ? "إظهار" : "إخفاء", "ghost", () => save(b.id, full ? { ...ov, hidden: !ov.hidden } : { builtin: true, p: ov.p || b.p, o: "o" in ov ? ov.o : (b.o || 0), hidden: !ov.hidden, isNew: !!ov.isNew })),
+      act("حذف", "ghost danger", () => { if (confirm("حذف هذا المنتج من المتجر؟ (يمكنك إظهاره لاحقاً)")) save(b.id, { builtin: true, p: ov.p || b.p, o: 0, hidden: true, isNew: !!ov.isNew }); }));
     if (prods[b.id]) a.append(act("استرجاع الأصل", "ghost danger", () => { if (confirm("استرجاع المنتج كما كان أصلاً؟")) deleteDoc(doc(db, "products", b.id)); }));
     c.append(a); L.append(c);
   });
@@ -343,7 +343,7 @@ function renderP() {
   mine.forEach(([id, x]) => {
     const c = el("div", "card"), r = el("div", "p"), t = el("div"), im = x.colors && x.colors[0] && ((x.colors[0].imgs && x.colors[0].imgs[0]) || (pcol[id + "_0"] || [])[0]);
     if (im) { const i = el("img"); i.src = im; r.append(i); } else r.append(el("div", "ph", "✦"));
-    const h = el("h3", "", x.n[2] || x.n[0]); if (x.hidden) h.append(el("span", "badge", "مخفي")); t.append(h, el("p", "m", money(x.p))); r.append(t); c.append(r);
+    const h = el("h3", "", x.n[2] || x.n[0]); if (x.hidden) h.append(el("span", "badge", "مخفي")); if (x.isNew) h.append(el("span", "badge", "جديدة")); t.append(h, el("p", "m", money(x.p))); r.append(t); c.append(r);
     const a = el("div", "acts");
     a.append(act("نسخ", "ghost", () => { form = JSON.parse(JSON.stringify({ ...withImgs(id, x), id: "p" + Date.now().toString(36), z: (x.z || []).join(","), o: x.o || "", createdAt: null })); renderP(); }), act("تعديل", "ghost", () => { form = JSON.parse(JSON.stringify({ ...withImgs(id, x), id, z: (x.z || []).join(","), o: x.o || "" })); renderP(); }),
       act(x.hidden ? "إظهار" : "إخفاء", "ghost", () => updateDoc(doc(db, "products", id), { hidden: !x.hidden })),
@@ -361,7 +361,7 @@ function renderForm() {
   if (!form.builtin) {
     inp("المقاسات (مفصولة بفاصلة)", "z");
     inp("ترتيب الظهور في المتجر (الرقم الأصغر أولاً، وفارغ = بعد الباقي)", "ord", "number");
-    [["sp", " شارة «عرض خاص» على بطاقة المنتج"], ["fd", " التوصيل للمكتب (Stop Desk) مجاني لهذا المنتج"], ["fh", " التوصيل للمنزل مجاني لهذا المنتج"]].forEach(([k, label]) => { const c = el("input"); c.type = "checkbox"; c.checked = !!form[k]; c.style.width = "auto"; c.onchange = () => { form[k] = c.checked; }; const l = el("label", "", label); l.prepend(c); F.append(l); });
+    [["sp", " شارة «عرض خاص» على بطاقة المنتج"], ["isNew", " إظهار شارة «جديد» على بطاقة المنتج"], ["fd", " التوصيل للمكتب (Stop Desk) مجاني لهذا المنتج"], ["fh", " التوصيل للمنزل مجاني لهذا المنتج"]].forEach(([k, label]) => { const c = el("input"); c.type = "checkbox"; c.checked = !!form[k]; c.style.width = "auto"; c.onchange = () => { form[k] = c.checked; }; const l = el("label", "", label); l.prepend(c); F.append(l); });
     form.colors.forEach((c, k) => {
       const b = el("div", "cb"), cl = el("input"), fi = el("input"), th = el("div", "th");
       const currentNames = Array.isArray(c.nn) && c.nn.length === 3 ? [...c.nn] : [c.n || "", c.n || "", c.n || ""];
@@ -398,7 +398,7 @@ async function saveForm() {
   const f = form, p = Number(f.p), o = Number(f.o) || 0, err = m => { $("#fe").textContent = m; };
   if (!(p > 0)) return err("اكتبي سعراً صحيحاً.");
   if (o && o <= p) return err("السعر قبل التخفيض يجب أن يكون أكبر من السعر الحالي.");
-  if (f.builtin) return save(f.id, { builtin: true, p, o, hidden: !!f.hidden });
+  if (f.builtin) return save(f.id, { builtin: true, p, o, hidden: !!f.hidden, isNew: !!f.isNew });
   const first = a => a.find(x => x.trim()) || "";
   if (!first(f.n)) return err("اكتبي اسم المنتج.");
   const n = f.n.map(x => x.trim() || first(f.n).trim()), d = f.d.map(x => x.trim() || first(f.d).trim());
@@ -410,7 +410,7 @@ async function saveForm() {
   }).filter(c => c.imgs.length);
   if (!colors.length) return err("أضيفي صورة واحدة على الأقل.");
   const z = f.z.split(",").map(x => x.trim()).filter(Boolean);
-  const meta = { n, d, p, o, z, colors: colors.map(({ imgs, man, ...c }) => ({ ...c, cnt: imgs.length })), hidden: !!f.hidden, sp: !!f.sp, fd: !!f.fd, fh: !!f.fh, ord: f.ord === "" || f.ord == null ? null : Number(f.ord), createdAt: f.createdAt || Date.now() };
+  const meta = { n, d, p, o, z, colors: colors.map(({ imgs, man, ...c }) => ({ ...c, cnt: imgs.length })), hidden: !!f.hidden, sp: !!f.sp, fd: !!f.fd, fh: !!f.fh, isNew: !!f.isNew, ord: f.ord === "" || f.ord == null ? null : Number(f.ord), createdAt: f.createdAt || Date.now() };
   try {
     $("#fe").textContent = "جارٍ الحفظ…";
     for (let i = 0; i < colors.length; i++) {
@@ -529,19 +529,30 @@ const bump = k => { if (!firstSnap[k]) { firstSnap[k] = 1; return; } clearTimeou
 const reshrink = (src, mx, q) => new Promise(ok => { const im = new Image(); im.onload = () => { const k = Math.min(1, mx / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); ok(c.toDataURL("image/jpeg", q)); }; im.onerror = () => ok(src); im.src = src; });
 function renderT() {
   const P = $("#pt"); P.textContent = "";
-  const s = { free: 10000, freeDesk: true, freeHome: true, freeDeskPromo: false, freeHomePromo: false, rates: [[450, 300], [650, 450], [900, 650], [1400, 1000]], ...settings }, box = el("div", "box fm");
+  const s = { free: 10000, freeThresholdEnabled: true, freeDesk: true, freeHome: true, freeDeskPromo: false, freeHomePromo: false, loyaltyOrders: 4, loyaltyDiscount: 50, rates: [[450, 300], [650, 450], [900, 650], [1400, 1000]], ...settings }, box = el("div", "box fm");
   box.append(el("h2", "", "إعدادات التوصيل"), el("p", "sub", "تُطبَّق على الطلبيات الجديدة في المتجر خلال دقيقة تقريباً."));
-  const fi = el("input"); fi.type = "number"; fi.value = s.free; box.append(el("label", "", "حد التوصيل المجاني (DZD)"), fi);
-  const fd = el("input"), fh = el("input"), fdp = el("input"), fhp = el("input"); fd.type = fh.type = fdp.type = fhp.type = "checkbox"; fd.checked = !!s.freeDesk; fh.checked = !!s.freeHome; fdp.checked = !!s.freeDeskPromo; fhp.checked = !!s.freeHomePromo; fd.style.width = fh.style.width = fdp.style.width = fhp.style.width = "auto";
-  const lfd = el("label", "", "توصيل المكتب مجاني عند بلوغ الحد"), lfh = el("label", "", "توصيل المنزل مجاني عند بلوغ الحد"), lfdp = el("label", "", "عرض توصيل مجاني للمكتب (بدون شرط الحد)"), lfhp = el("label", "", "عرض توصيل مجاني للمنزل (بدون شرط الحد)"); lfd.prepend(fd); lfh.prepend(fh); lfdp.prepend(fdp); lfhp.prepend(fhp); box.append(lfd, lfh, lfdp, lfhp);
+  const fi = el("input"); fi.type = "number"; fi.min = "0"; fi.value = s.free; box.append(el("label", "", "حد التوصيل المجاني (DZD)"), fi);
+  const fte = el("input"), fd = el("input"), fh = el("input"), fdp = el("input"), fhp = el("input"); fte.type = fd.type = fh.type = fdp.type = fhp.type = "checkbox"; fte.checked = s.freeThresholdEnabled !== false; fd.checked = !!s.freeDesk; fh.checked = !!s.freeHome; fdp.checked = !!s.freeDeskPromo; fhp.checked = !!s.freeHomePromo; fte.style.width = fd.style.width = fh.style.width = fdp.style.width = fhp.style.width = "auto";
+  const lfte = el("label", "", "تفعيل التوصيل المجاني عند بلوغ الحد"), lfd = el("label", "", "توصيل المكتب مجاني عند بلوغ الحد"), lfh = el("label", "", "توصيل المنزل مجاني عند بلوغ الحد"), lfdp = el("label", "", "عرض توصيل مجاني للمكتب (بدون شرط الحد)"), lfhp = el("label", "", "عرض توصيل مجاني للمنزل (بدون شرط الحد)"); lfte.prepend(fte); lfd.prepend(fd); lfh.prepend(fh); lfdp.prepend(fdp); lfhp.prepend(fhp); box.append(lfte, el("p", "sub", "عند إيقاف هذا الخيار يتوقف التوصيل المجاني المرتبط بالحد فقط؛ وتبقى العروض المجانية المستقلة ومزايا المنتجات كما هي."), lfd, lfh, lfdp, lfhp);
   const ins = s.rates.map((r, i) => { const a = el("input"), b = el("input"); a.type = b.type = "number"; a.value = r[0]; b.value = r[1]; box.append(el("label", "", "المنطقة " + (i + 1) + ": " + ZN[i]), el("small", "m", "سعر التوصيل للمنزل"), a, el("small", "m", "سعر التوصيل للمكتب (Stop Desk)"), b); return [a, b]; });
   const er = el("p", "err"); box.append(er);
   box.append(act("حفظ الإعدادات", "", async () => {
     const free = Number(fi.value), rates = ins.map(([a, b]) => [Number(a.value), Number(b.value)]);
-    if (!(free > 0) || rates.some(r => !(r[0] >= 0) || !(r[1] >= 0))) return er.textContent = "تأكدي من الأرقام.";
-    try { await setDoc(doc(db, "settings", "main"), { free, freeDesk: fd.checked, freeHome: fh.checked, freeDeskPromo: fdp.checked, freeHomePromo: fhp.checked, rates }); er.textContent = "تم الحفظ."; } catch (e) { console.error(e); er.textContent = "تعذّر الحفظ (" + e.code + ")."; }
+    if (!(free >= 0) || (fte.checked && !(free > 0)) || rates.some(r => !(r[0] >= 0) || !(r[1] >= 0))) return er.textContent = "تأكدي من الأرقام، واكتبي حداً أكبر من صفر عند تفعيل التوصيل المجاني.";
+    try { await setDoc(doc(db, "settings", "main"), { free, freeThresholdEnabled: fte.checked, freeDesk: fd.checked, freeHome: fh.checked, freeDeskPromo: fdp.checked, freeHomePromo: fhp.checked, rates }, { merge: true }); er.textContent = "تم الحفظ."; } catch (e) { console.error(e); er.textContent = "تعذّر الحفظ (" + e.code + ")."; }
   }));
   P.append(box);
+  const lb = el("div", "box fm");
+  lb.append(el("h2", "", "إعدادات دائرة الولاء"), el("p", "sub", "تغيير عدد الدوائر ونسبة المكافأة دون تغيير تصميم الدوائر في المتجر."));
+  const lo = el("input"), ld = el("input"); lo.type = ld.type = "number"; lo.min = "1"; lo.max = "12"; lo.step = "1"; ld.min = "1"; ld.max = "100"; ld.step = "1"; lo.value = s.loyaltyOrders; ld.value = s.loyaltyDiscount;
+  lb.append(el("label", "", "عدد الدوائر قبل فتح المكافأة"), lo, el("label", "", "نسبة الخصم (%)"), ld);
+  const le = el("p", "err"); lb.append(le);
+  lb.append(act("حفظ إعدادات الولاء", "", async () => {
+    const loyaltyOrders = Number(lo.value), loyaltyDiscount = Number(ld.value);
+    if (!Number.isInteger(loyaltyOrders) || loyaltyOrders < 1 || loyaltyOrders > 12 || !Number.isInteger(loyaltyDiscount) || loyaltyDiscount < 1 || loyaltyDiscount > 100) return le.textContent = "عدد الدوائر من 1 إلى 12، والخصم من 1 إلى 100٪.";
+    try { await setDoc(doc(db, "settings", "main"), { loyaltyOrders, loyaltyDiscount }, { merge: true }); le.textContent = "تم حفظ إعدادات الولاء."; } catch (e) { console.error(e); le.textContent = "تعذّر الحفظ (" + (e.code || "error") + ")."; }
+  }));
+  P.append(lb);
 }
 
 /* numbers count up when they change */
