@@ -529,7 +529,12 @@ const bump = k => { if (!firstSnap[k]) { firstSnap[k] = 1; return; } clearTimeou
 const reshrink = (src, mx, q) => new Promise(ok => { const im = new Image(); im.onload = () => { const k = Math.min(1, mx / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); ok(c.toDataURL("image/jpeg", q)); }; im.onerror = () => ok(src); im.src = src; });
 function renderT() {
   const P = $("#pt"); P.textContent = "";
-  const s = { free: 10000, freeThresholdEnabled: true, freeDesk: true, freeHome: true, freeDeskPromo: false, freeHomePromo: false, loyaltyOrders: 4, loyaltyDiscount: 50, rates: [[450, 300], [650, 450], [900, 650], [1400, 1000]], ...settings }, box = el("div", "box fm");
+  const defaultRates = [[450, 300], [650, 450], [900, 650], [1400, 1000]];
+  const s = { free: 10000, freeThresholdEnabled: true, freeDesk: true, freeHome: true, freeDeskPromo: false, freeHomePromo: false, loyaltyOrders: 4, loyaltyDiscount: 50, rates: defaultRates, ...settings }, box = el("div", "box fm");
+  // Firestore does not support nested arrays. Normalize saved rate objects for the existing form UI.
+  s.rates = (Array.isArray(s.rates) ? s.rates : defaultRates).map((r, i) => Array.isArray(r)
+    ? [Number(r[0] ?? defaultRates[i][0]), Number(r[1] ?? defaultRates[i][1])]
+    : [Number(r?.home ?? defaultRates[i][0]), Number(r?.desk ?? defaultRates[i][1])]);
   box.append(el("h2", "", "إعدادات التوصيل"), el("p", "sub", "تُطبَّق على الطلبيات الجديدة في المتجر خلال دقيقة تقريباً."));
   const fi = el("input"); fi.type = "number"; fi.min = "0"; fi.value = s.free; box.append(el("label", "", "حد التوصيل المجاني (DZD)"), fi);
   const fte = el("input"), fd = el("input"), fh = el("input"), fdp = el("input"), fhp = el("input"); fte.type = fd.type = fh.type = fdp.type = fhp.type = "checkbox"; fte.checked = s.freeThresholdEnabled !== false; fd.checked = !!s.freeDesk; fh.checked = !!s.freeHome; fdp.checked = !!s.freeDeskPromo; fhp.checked = !!s.freeHomePromo; fte.style.width = fd.style.width = fh.style.width = fdp.style.width = fhp.style.width = "auto";
@@ -539,7 +544,9 @@ function renderT() {
   box.append(act("حفظ الإعدادات", "", async () => {
     const free = Number(fi.value), rates = ins.map(([a, b]) => [Number(a.value), Number(b.value)]);
     if (!(free >= 0) || (fte.checked && !(free > 0)) || rates.some(r => !(r[0] >= 0) || !(r[1] >= 0))) return er.textContent = "تأكدي من الأرقام، واكتبي حداً أكبر من صفر عند تفعيل التوصيل المجاني.";
-    try { await setDoc(doc(db, "settings", "main"), { free, freeThresholdEnabled: fte.checked, freeDesk: fd.checked, freeHome: fh.checked, freeDeskPromo: fdp.checked, freeHomePromo: fhp.checked, rates }, { merge: true }); er.textContent = "تم الحفظ."; } catch (e) { console.error(e); er.textContent = "تعذّر الحفظ (" + e.code + ")."; }
+    // Store an array of objects (supported by Firestore), not an array of arrays.
+    const ratesForFirestore = rates.map(([home, desk]) => ({ home, desk }));
+    try { await setDoc(doc(db, "settings", "main"), { free, freeThresholdEnabled: fte.checked, freeDesk: fd.checked, freeHome: fh.checked, freeDeskPromo: fdp.checked, freeHomePromo: fhp.checked, rates: ratesForFirestore }, { merge: true }); er.textContent = "تم الحفظ."; } catch (e) { console.error(e); er.textContent = "تعذّر الحفظ (" + e.code + ")."; }
   }));
   P.append(box);
   const lb = el("div", "box fm");
